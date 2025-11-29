@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Games Zone - Web Adam</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <style>
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0; padding: 0; overflow-x: hidden;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            min-height: 100vh;
+            padding: 30px 20px;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .sidebar h4 { color: white; font-weight: bold; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 2px solid rgba(255, 255, 255, 0.3); }
+        .nav-pills .nav-link { color: rgba(255, 255, 255, 0.9); margin-bottom: 10px; transition: all 0.3s; font-weight: 500; border-radius: 5px; width: 100%; }
+        a.nav-link { text-decoration: none; display: block; }
+        .nav-pills .nav-link:hover { background-color: rgba(255, 255, 255, 0.2); color: white; transform: translateX(5px); }
+        .nav-pills .nav-link.active { background-color: #fff; color: #4e54c8; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+
+        .main-content { padding: 30px; }
+        .content-wrapper { max-width: 750px; margin: 0 auto; } 
+
+        .page-title {
+            text-align: center; color: white; font-weight: 800;
+            font-size: 2.2rem; 
+            margin-bottom: 25px; 
+            text-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+
+        .game-card-container { transition: all 0.4s ease; }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px; 
+            overflow: hidden;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .game-img-wrapper {
+            height: 130px; 
+            overflow: hidden;
+            position: relative;
+        }
+        .game-img-wrapper img {
+            width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease;
+        }
+        .game-card:hover .game-img-wrapper img { transform: scale(1.08); }
+        .img-overlay { position: absolute; bottom: 0; left: 0; right: 0; top: 0; background: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.8)); }
+
+        .game-body {
+            padding: 15px; 
+            color: white;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-title {
+            font-size: 1.3rem; 
+            font-weight: bold; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+
+        .game-desc {
+            font-size: 0.85rem; 
+            color: rgba(255,255,255,0.85);
+            margin-bottom: 15px; 
+            flex-grow: 1;
+            line-height: 1.4;
+        }
+
+        .btn-game {
+            width: 100%;
+            padding: 8px 12px; 
+            font-size: 0.9rem; 
+            border-radius: 50px; font-weight: bold; text-transform: uppercase; border: none; transition: all 0.3s; position: relative; overflow: hidden; z-index: 1;
+        }
+
+        .btn-game-1 { background: #ffc107; color: #000; }
+        .btn-game-1:hover { background: #ffdb4d; box-shadow: 0 0 15px rgba(255, 193, 7, 0.5); }
+        .btn-game-2 { background: #0dcaf0; color: #000; }
+        .btn-game-2:hover { background: #3dd5f3; box-shadow: 0 0 15px rgba(13, 202, 240, 0.5); }
+
+        .game-badge {
+            position: absolute; top: 10px; right: 10px;
+            padding: 4px 10px; font-size: 0.7rem; 
+            border-radius: 20px; font-weight: bold; color: white; backdrop-filter: blur(5px); box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { min-height: auto; margin-bottom: 20px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+        
+        <div class="col-md-3 col-lg-2 sidebar">
+            <a href="../landingpage.html" class="btn w-100 mb-4 fw-bold shadow-sm d-flex align-items-center justify-content-center" style="background: white; color: #4e54c8; padding: 10px;">
+                <i class="bi bi-arrow-left-circle-fill me-2 fs-5"></i> Back to Home
+            </a>
+            <div class="nav flex-column nav-pills">
+                <a href="form validasi.html" class="nav-link text-start"><i class="bi bi-house-door me-2"></i> Form</a>
+                <a href="#" class="nav-link active text-start"><i class="bi bi-controller me-2"></i> Games Zone</a>
+                <a href="../webprofile.html" class="nav-link text-start"><i class="bi bi-person-circle me-2"></i> About Author</a>
+                <a href="contact.html" class="nav-link text-start"><i class="bi bi-envelope me-2"></i> Contact</a>
+            </div>
+            <div class="mt-5 text-white-50 small text-center">&copy; 2024 by J0404241048</div>
+        </div>
+
+        <div class="col-md-9 col-lg-10 main-content">
+            <div class="content-wrapper">
+                
+                <h1 class="page-title"><i class="bi bi-joystick"></i> GAMES ZONE</h1>
+                
+                <div class="row g-3 justify-content-center"> 
+                    
+                    <div class="col-md-6 col-sm-10 game-card-container">
+                        <div class="game-card">
+                            <span class="game-badge" style="background: rgba(255, 193, 7, 0.8);">SIMULATION</span>
+                            <div class="game-img-wrapper">
+                                <img src="gambar/hunter.png" alt="Admin Hunter">
+                                <div class="img-overlay"></div>
+                            </div>
+                            <div class="game-body">
+                                <div class="game-title text-warning">Admin Hunter</div>
+                                <p class="game-desc">
+                                    Admin grup chat ngeselin? balas dendammu di sini!
+                                </p>
+                                <a href="admin hunter.html" class="btn btn-game btn-game-1">
+                                    <i class="bi bi-play-fill me-1"></i> Mainkan
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-sm-10 game-card-container">
+                        <div class="game-card">
+                            <span class="game-badge" style="background: rgba(13, 202, 240, 0.8);">ARCADE</span>
+                            <div class="game-img-wrapper">
+                                <img src="gambar/neon.png" alt="Neon Game">
+                                <div class="img-overlay"></div>
+                            </div>
+                            <div class="game-body">
+                                <div class="game-title text-info">Neon Defender</div>
+                                <p class="game-desc">
+                                    Duniamu terancam serangan pasukan alien. Lindungi planetmu, jangan sampai lolos!
+                                </p>
+                                <a href="neon game.html" class="btn btn-game btn-game-2">
+                                    <i class="bi bi-play-fill me-1"></i> Mainkan
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                
+                <div class="text-center mt-4 text-white-50 small">
+                    <p>Pilih game favoritmu dan mulailah!</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

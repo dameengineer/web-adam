@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact - Web Adam</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <style>
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            min-height: 100vh;
+            padding: 30px 20px;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .sidebar h4 { 
+            color: white; font-weight: bold; margin-bottom: 30px; 
+            padding-bottom: 15px; border-bottom: 2px solid rgba(255, 255, 255, 0.3); 
+        }
+
+        .nav-pills .nav-link { 
+            color: rgba(255, 255, 255, 0.9); margin-bottom: 10px; 
+            transition: all 0.3s; font-weight: 500; border-radius: 5px; width: 100%; 
+        }
+        a.nav-link { text-decoration: none; display: block; }
+        
+        .nav-pills .nav-link:hover { 
+            background-color: rgba(255, 255, 255, 0.2); color: white; transform: translateX(5px); 
+        }
+
+        .nav-pills .nav-link.active { 
+            background-color: #fff; color: #4e54c8; font-weight: bold; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
+        }
+
+        .main-content { padding: 30px; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 15px 25px rgba(0,0,0,0.2); }
+
+        .contact-item { display: flex; align-items: center; font-size: 1.05rem; }
+
+        @media (max-width: 768px) {
+            .sidebar { min-height: auto; margin-bottom: 20px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+        
+        <div class="col-md-3 col-lg-2 sidebar">
+            <a href="../landingpage.html" class="btn w-100 mb-4 fw-bold shadow-sm d-flex align-items-center justify-content-center" style="background: white; color: #4e54c8; padding: 10px;">
+                <i class="bi bi-arrow-left-circle-fill me-2 fs-5"></i> Back to Home
+            </a>
+            <div class="nav flex-column nav-pills">
+                <a href="form validasi.html" class="nav-link text-start">
+                    <i class="bi bi-house-door me-2"></i> Form
+                </a>
+                
+                <a href="game.html" class="nav-link text-start">
+                    <i class="bi bi-controller me-2"></i> Games Zone
+                </a>
+
+                <a href="../webprofile.html" class="nav-link text-start">
+                    <i class="bi bi-person-circle me-2"></i> About Author
+                </a>
+                
+                <a href="#" class="nav-link active text-start">
+                    <i class="bi bi-envelope me-2"></i> Contact
+                </a>
+            </div>
+            
+            <div class="mt-5 text-white-50 small text-center">
+                &copy; 2024 by J0404241048
+            </div>
+        </div>
+
+        <div class="col-md-9 col-lg-10 main-content">
+            
+            <div class="card">
+                <div class="card-body p-5">
+                    <h2 class="text-primary mb-4" style="font-weight: bold;">Hubungi Kami</h2>
+                    
+                    <div class="list-group">
+                        <div class="list-group-item contact-item py-3">
+                            <i class="bi bi-envelope-fill me-3 text-danger fs-5"></i>
+                            <span>coupderaven@gmail.com</span>
+                        </div>
+
+                        <div class="list-group-item contact-item py-3">
+                            <i class="bi bi-whatsapp me-3 text-success fs-5"></i>
+                            <span>+62 897-3384-070</span>
+                        </div>
+
+                        <a href="https://www.instagram.com/adamm.nsv" target="_blank" class="list-group-item list-group-item-action contact-item py-3">
+                            <i class="bi bi-instagram me-3 text-warning fs-5"></i>
+                            <span>@adamm.nsv</span>
+                            <i class="bi bi-box-arrow-up-right ms-auto text-muted" style="font-size: 0.8rem;"></i>
+                        </a>
+
+                        <div class="list-group-item contact-item py-3">
+                            <i class="bi bi-geo-alt-fill me-3 text-primary fs-5"></i>
+                            <span>Bogor, Jawa Barat, Indonesia</span>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Neon Defender: Ultimate UI</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+    <style>
+
+        body { margin: 0; overflow: hidden; background-color: #020205; font-family: 'Courier New', monospace; cursor: default; user-select: none; }
+        
+        #game-screen {
+            width: 100vw; height: 100vh; position: relative;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #000000 100%);
+            z-index: 1; overflow: hidden;
+        }
+
+        #hud {
+            position: absolute; top: 20px; left: 20px; color: white; font-size: 16px; font-weight: bold;
+            z-index: 200; text-shadow: 0 0 5px cyan; display: flex; gap: 25px; letter-spacing: 1px;
+        }
+        #highscore-display { color: gold; }
+
+        #center-msg {
+            display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 60px; color: yellow; font-weight: bold; text-shadow: 0 0 30px orange;
+            z-index: 400; white-space: nowrap; pointer-events: none; letter-spacing: 5px;
+        }
+
+        .overlay-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 999;
+            display: flex; justify-content: center; align-items: center;
+            backdrop-filter: blur(5px); 
+        }
+
+        .modal-box {
+            background: rgba(5, 20, 30, 0.9);
+            border: 1px solid cyan;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.15);
+            padding: 30px 40px;
+            border-radius: 8px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            color: white;
+            position: relative;
+        }
+
+        .modal-box::before { content: ''; position: absolute; top: -1px; left: -1px; width: 20px; height: 20px; border-top: 3px solid cyan; border-left: 3px solid cyan; }
+        .modal-box::after { content: ''; position: absolute; bottom: -1px; right: -1px; width: 20px; height: 20px; border-bottom: 3px solid cyan; border-right: 3px solid cyan; }
+
+        .modal-title {
+            font-size: 32px; margin: 0 0 10px 0; color: cyan; letter-spacing: 3px; text-shadow: 0 0 10px rgba(0,255,255,0.5);
+        }
+        .modal-subtitle {
+            font-size: 14px; color: #88ffff; margin-bottom: 20px; letter-spacing: 1px; text-transform: uppercase;
+        }
+
+        .tut-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: left; margin-bottom: 20px;
+        }
+        .tut-item { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #ccc; }
+        .icon-demo { width: 20px; height: 20px; flex-shrink: 0; }
+
+        .btn-group { display: flex; gap: 15px; justify-content: center; margin-top: 10px; }
+
+        .btn-neon {
+            background: transparent;
+            border: 1px solid cyan;
+            color: cyan;
+            padding: 10px 25px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-neon:hover {
+            background: cyan;
+            color: black;
+            box-shadow: 0 0 20px cyan;
+        }
+
+        .btn-red {
+            border-color: #ff0055;
+            color: #ff0055;
+        }
+        .btn-red:hover {
+            background: #ff0055;
+            color: white;
+            box-shadow: 0 0 20px #ff0055;
+        }
+
+        /* --- ENTITIES --- */
+        #player-ship {
+            width: 0; height: 0;
+            border-left: 20px solid transparent; border-right: 20px solid transparent;
+            border-bottom: 40px solid #00ffff;
+            position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%);
+            filter: drop-shadow(0 0 10px #00ffff); z-index: 100;
+        }
+        /* Shield Visual */
+        .shield-circle {
+            position: absolute; top: 30px; left: -30px; width: 60px; height: 60px;
+            border: 2px solid cyan; border-radius: 50%; animation: pulse 1s infinite;
+            box-shadow: 0 0 10px cyan; opacity: 0.7;
+        }
+        @keyframes pulse { 0%{transform:scale(1);} 50%{transform:scale(1.1);} 100%{transform:scale(1);} }
+
+        .bullet {
+            width: 4px; height: 20px; background-color: #ff0;
+            position: absolute; box-shadow: 0 0 10px #ff0; border-radius: 2px;
+        }
+        
+        .enemy {
+            width: 40px; height: 40px; background-color: #ff0055;
+            position: absolute; box-shadow: 0 0 15px #ff0055; border-radius: 5px; z-index: 50;
+        }
+        .enemy.tanker {
+            background-color: #ffaa00; width: 50px; height: 50px;
+            box-shadow: 0 0 20px #ffaa00; border: 2px solid white;
+        }
+
+        .powerup {
+            width: 30px; height: 30px; border-radius: 50%;
+            position: absolute; z-index: 60;
+            display: flex; justify-content: center; align-items: center;
+            color: black; font-weight: bold; font-size: 14px; animation: spin 1s infinite linear;
+        }
+        .p-spread { background-color: #0f0; box-shadow: 0 0 15px #0f0; }
+        .p-shield { background-color: #00ffff; box-shadow: 0 0 15px #00ffff; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* BOSS */
+        #boss-container {
+            display: none; position: absolute; top: 50px; left: 50%; 
+            width: 150px; height: 150px; z-index: 150;
+        }
+        #boss-img {
+            width: 100%; height: 100%; border-radius: 50%;
+            border: 5px solid red; box-shadow: 0 0 50px red; object-fit: cover;
+        }
+        #boss-hp-bar-bg {
+            display: none; position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+            width: 600px; height: 15px; background: #222; border: 1px solid #555; z-index: 190;
+        }
+        #boss-hp-fill { width: 100%; height: 100%; background: red; transition: width 0.2s; }
+
+        /* HANGAR DOORS */
+        .hangar-door {
+            position: fixed; top: 0; width: 50vw; height: 100vh;
+            background: repeating-linear-gradient(45deg, #0a0a0a, #0a0a0a 10px, #111 10px, #111 20px);
+            border-bottom: 2px solid cyan; z-index: 800;
+        }
+        #door-left { left: 0; border-right: 2px solid cyan; }
+        #door-right { right: 0; border-left: 2px solid cyan; }
+
+        #countdown-text {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 120px; color: white; font-weight: bold; text-shadow: 0 0 40px cyan; z-index: 850;
+        }
+
+        .shake { animation: shake 0.5s; }
+        @keyframes shake { 0%, 100% {transform:translate(0,0);} 25%{transform:translate(5px,5px);} 75%{transform:translate(-5px,-5px);} }
+
+        #start-screen, #game-over { display: flex; } /* Flex untuk centering overlay */
+        #game-over { display: none; } /* Hidden by default */
+    </style>
+</head>
+<body>
+
+    <div id="start-screen" class="overlay-screen">
+        <div class="modal-box">
+            <h1 class="modal-title">NEON DEFENDER</h1>
+            <div class="modal-subtitle">TACTICAL OPERATION BRIEFING</div>
+            
+            <div class="tut-grid">
+                <div class="tut-item">
+                    <div class="icon-demo" style="background:#ff0055; box-shadow:0 0 5px #ff0055;"></div>
+                    <span>SCOUT (1 Hit)</span>
+                </div>
+                <div class="tut-item">
+                    <div class="icon-demo" style="background:#ffaa00; border:1px solid white; box-shadow:0 0 5px #ffaa00;"></div>
+                    <span>TANKER (2 Hits)</span>
+                </div>
+                <div class="tut-item">
+                    <div class="icon-demo p-spread" style="width:15px; height:15px; font-size:8px;">S</div>
+                    <span>SPREAD SHOT</span>
+                </div>
+                <div class="tut-item">
+                    <div class="icon-demo p-shield" style="width:15px; height:15px; font-size:8px;">H</div>
+                    <span>SHIELD GUARD</span>
+                </div>
+            </div>
+            
+            <p style="font-size: 12px; color: #88ffff; margin-bottom: 20px;">[MOUSE] MOVE &nbsp;|&nbsp; [HOLD CLICK] AUTO-FIRE</p>
+            
+            <button id="btn-launch" class="btn-neon">INITIATE LAUNCH</button>
+        </div>
+    </div>
+
+    <div id="game-over" class="overlay-screen">
+        <div class="modal-box">
+            <h1 class="modal-title" style="color: #ff4444; text-shadow: 0 0 10px #ff0000;">MISSION FAILED</h1>
+            <div class="modal-subtitle">SYSTEM CRITICAL</div>
+            
+            <p style="font-size: 20px; margin: 20px 0;">SCORE: <span id="final-score" style="color:white; font-weight:bold;">0</span></p>
+            
+            <div class="btn-group">
+                <button id="btn-retry" class="btn-neon">RETRY</button>
+                <button id="btn-back" class="btn-neon btn-red">ABORT</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="door-left" class="hangar-door"></div>
+    <div id="door-right" class="hangar-door"></div>
+    <div id="countdown-text">3</div>
+
+    <div id="game-screen">
+        <div id="hud">
+            <div>SCORE: <span id="score">0</span></div>
+            <div id="highscore-display">BEST: <span id="highscore">0</span></div>
+            <div id="lives-container">LIVES: <span id="lives">♥♥♥</span></div>
+            <div>SECTOR: <span id="level-txt">1</span></div>
+        </div>
+
+        <div id="center-msg">LEVEL 2 START</div>
+        <div id="boss-hp-bar-bg"><div id="boss-hp-fill"></div></div>
+        
+        <div id="player-ship"></div>
+
+        <div id="boss-container">
+            <img src="gambar/atmin.jpg" id="boss-img" alt="BOSS">
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+
+            let gameActive = false;
+            let score = 0;
+            let highScore = localStorage.getItem('neonDefenderHigh') || 0;
+            let lives = 3;
+            let currentLevel = 1; 
+            let enemySpeed = 3;
+            let spawnRate = 1200;
+
+            let weaponType = "normal"; 
+            let weaponTimer = null;
+            let hasShield = false;
+            let isFiring = false;
+            let fireRate = 200;
+            let lastShotTime = 0;
+
+            let bossHP = 50; let maxBossHP = 50; let bossDir = 3; let bossFightActive = false;
+
+            let gameLoop, spawner, bossActionLoop;
+
+            $("#highscore").text(highScore);
+            $("#door-left, #door-right").css("width", "50vw"); 
+
+            for(let i=0; i<60; i++) {
+                let s = Math.random() * 2.5;
+                let spd = (Math.random() * 2) + 0.5;
+                $("#game-screen").append($('<div class="star" style="position:absolute; background:white; border-radius:50%; opacity:0.5;"></div>')
+                    .css({ width: s, height: s, top: Math.random()*100+'vh', left: Math.random()*100+'vw' }).attr('data-speed', spd));
+            }
+
+            $("#btn-launch").click(function() {
+                $("#start-screen").fadeOut(300);
+                $("#door-left").animate({ left: "-55vw" }, 1500); 
+                $("#door-right").animate({ right: "-55vw" }, 1500, function() { startCountdown(); });
+            });
+
+            $("#btn-retry").click(function() { location.reload(); });
+            $("#btn-back").click(function() { window.location.href = "game.html"; });
+
+            function startCountdown() {
+                let count = 3;
+                $("#countdown-text").text(count).show();
+                let timer = setInterval(() => {
+                    count--;
+                    if(count > 0) $("#countdown-text").text(count).fadeOut(50).fadeIn(50);
+                    else if (count === 0) $("#countdown-text").text("ENGAGE");
+                    else {
+                        clearInterval(timer);
+                        $("#countdown-text").hide();
+                        startGame();
+                    }
+                }, 800);
+            }
+
+            function startGame() {
+                gameActive = true;
+                $("body").css("cursor", "none");
+                startSpawner();
+                gameLoop = setInterval(updateGame, 20);
+            }
+
+            $(document).mousemove(function(e) { if(gameActive) $("#player-ship").css("left", e.pageX); });
+            $(document).mousedown(function() { if(gameActive) isFiring = true; });
+            $(document).mouseup(function() { isFiring = false; });
+
+            function updateGame() {
+                if(!gameActive) return;
+
+                $(".star").each(function() {
+                    let s = $(this);
+                    let spd = parseFloat(s.attr('data-speed')) * (bossFightActive ? 0.2 : 1);
+                    let top = parseFloat(s.css("top"));
+                    if(top > $(window).height()) s.css("top", -5); else s.css("top", top + spd);
+                });
+
+                let now = Date.now();
+                if(isFiring && now - lastShotTime > fireRate) { shoot(); lastShotTime = now; }
+
+                checkLevelUp();
+                updateBullets();
+                updateEnemies();
+                updatePowerUps();
+                if(bossFightActive) updateBoss();
+            }
+
+            function shoot() {
+                let x = parseInt($("#player-ship").css("left"));
+                if(weaponType === "normal") createBullet(x, 90, 0);
+                else if (weaponType === "spread") { createBullet(x, 90, 0); createBullet(x, 90, -1.5); createBullet(x, 90, 1.5); }
+            }
+            function createBullet(x, b, d) {
+                $("#game-screen").append($('<div class="bullet"></div>').css({left: x-2, bottom: b}).attr("data-dir", d));
+            }
+            
+            function startSpawner() {
+                if(spawner) clearInterval(spawner);
+                spawner = setInterval(function() {
+                    if(!gameActive || bossFightActive) return;
+                    let enemy = $('<div class="enemy"></div>');
+                    let rx = Math.random() * ($(window).width() - 60);
+                    if (currentLevel >= 2 && Math.random() < 0.4) enemy.addClass("tanker").attr("data-hp", 2);
+                    else enemy.attr("data-hp", 1);
+                    enemy.css({left: rx, top: -60});
+                    $("#game-screen").append(enemy);
+                }, spawnRate);
+            }
+
+            function updateBullets() {
+                $(".bullet").each(function() {
+                    let b = $(this); let bt = parseInt(b.css("bottom")); let bl = parseInt(b.css("left"));
+                    if(bt > $(window).height()) b.remove();
+                    else { b.css("bottom", bt + 15); b.css("left", bl + (parseFloat(b.attr("data-dir")) * 5)); }
+                });
+            }
+
+            function updateEnemies() {
+                $(".enemy").each(function() {
+                    let e = $(this); let et = parseInt(e.css("top")); let el = parseInt(e.css("left"));
+                    e.css("top", et + enemySpeed);
+                    if(et > $(window).height()) { e.remove(); takeDamage(); return; }
+
+                    checkCollisionBullet(e, el, et, e.hasClass("tanker")?50:40);
+
+                    let pl = parseInt($("#player-ship").css("left")); let pt = $(window).height() - 90;
+                    if (Math.abs(el - pl) < 40 && et > pt && et < pt + 50) {
+                         e.remove(); takeDamage(); createExplosion(el, et, "orange");
+                    }
+                });
+            }
+
+            function updatePowerUps() {
+                $(".powerup").each(function() {
+                    let p = $(this); let pt = parseInt(p.css("top")); let pl = parseInt(p.css("left"));
+                    p.css("top", pt + 4);
+                    if(pt > $(window).height()) p.remove();
+                    let pl_ship = parseInt($("#player-ship").css("left")); let pt_ship = $(window).height() - 90;
+                    if (pl >= pl_ship - 30 && pl <= pl_ship + 30 && pt >= pt_ship && pt <= pt_ship + 50) {
+                        if(p.hasClass("p-spread")) activateSpread();
+                        if(p.hasClass("p-shield")) activateShield();
+                        p.remove();
+                    }
+                });
+            }
+
+            function checkCollisionBullet(target, tLeft, tTop, tSize) {
+                $(".bullet").each(function() {
+                    let b = $(this); let bl = parseInt(b.css("left")); let bt = $(window).height() - parseInt(b.css("bottom")) - 20;
+                    if (bl >= tLeft && bl <= tLeft + tSize && bt >= tTop && bt <= tTop + tSize) {
+                        b.remove();
+                        if (target.attr("id") === "boss-container") { damageBoss(); return false; }
+                        let hp = parseInt(target.attr("data-hp"));
+                        if (hp > 1) {
+                            target.attr("data-hp", hp - 1).css("background", "white");
+                            setTimeout(()=>target.css("background", target.hasClass("tanker")?"#ffaa00":"#ff0055"), 100);
+                        } else {
+                            createExplosion(tLeft, tTop, "orange");
+                            if(Math.random() < 0.1) createPowerUp(tLeft, tTop, "p-spread", "S");
+                            else if(Math.random() > 0.95) createPowerUp(tLeft, tTop, "p-shield", "H");
+                            target.remove(); addScore(1);
+                        }
+                    }
+                });
+            }
+
+            function checkLevelUp() {
+                if(score >= 20 && currentLevel === 1) {
+                    currentLevel = 2; enemySpeed = 5; spawnRate = 800; startSpawner();
+                    $("#center-msg").text("SECTOR BETA").fadeIn().delay(2000).fadeOut(); $("#level-txt").text("2");
+                }
+                if(score >= 50 && currentLevel === 2) {
+                    currentLevel = 3; $("#level-txt").text("BOSS"); initBossFight();
+                }
+            }
+
+            function createPowerUp(x, y, cls, txt) {
+                $("#game-screen").append($('<div class="powerup"></div>').addClass(cls).text(txt).css({left:x, top:y}));
+            }
+
+            function activateSpread() {
+                weaponType = "spread"; fireRate = 150;
+                if(weaponTimer) clearTimeout(weaponTimer);
+                weaponTimer = setTimeout(function() { weaponType = "normal"; fireRate = 200; }, 5000);
+            }
+
+            function activateShield() {
+                if(hasShield) return; hasShield = true; $("#player-ship").append('<div class="shield-circle"></div>');
+            }
+
+            function takeDamage() {
+                if(hasShield) { hasShield = false; $(".shield-circle").remove(); return; }
+                lives--;
+                let hearts = ""; for(let i=0;i<lives;i++) hearts += "♥";
+                $("#lives").text(hearts);
+                $("#game-screen").addClass("shake"); setTimeout(() => $("#game-screen").removeClass("shake"), 500);
+                if(lives <= 0) endGame(false);
+            }
+
+            function addScore(n) {
+                score += n; $("#score").text(score);
+                if(score > highScore) { highScore = score; localStorage.setItem('neonDefenderHigh', highScore); $("#highscore").text(highScore); }
+            }
+
+            function initBossFight() {
+                bossFightActive = true;
+                $("#center-msg").text("WARNING: BOSS").fadeIn().delay(2000).fadeOut();
+                $(".enemy").fadeOut(500, function(){ $(this).remove(); });
+                $("#boss-hp-bar-bg").fadeIn();
+                $("#boss-container").css("top", "-150px").show().animate({ top: "80px" }, 3000);
+                bossActionLoop = setInterval(function() {
+                    if(!gameActive || bossHP <= 0) return;
+                    let bx = parseInt($("#boss-container").css("left"));
+                    $("#game-screen").append($('<div class="enemy"></div>').attr("data-hp", 1).css({left: bx + 50, top: 180}));
+                }, 1500);
+            }
+
+            function updateBoss() {
+                let boss = $("#boss-container"); let bx = parseInt(boss.css("left"));
+                if (bx <= 0 || bx >= $(window).width() - 150) bossDir *= -1;
+                boss.css("left", bx + bossDir);
+                checkCollisionBullet(boss, bx, 80, 150);
+            }
+
+            function damageBoss() {
+                bossHP--;
+                $("#boss-hp-fill").css("width", (bossHP/maxBossHP)*100 + "%");
+                $("#boss-img").css("border-color", "white"); setTimeout(()=> $("#boss-img").css("border-color", "red"), 50);
+                if(bossHP <= 0) {
+                    gameActive = false; createExplosion(parseInt($("#boss-container").css("left")), 80, "cyan");
+                    $("#boss-container").fadeOut(); clearInterval(gameLoop); clearInterval(bossActionLoop);
+                    addScore(50); setTimeout(() => endGame(true), 2000);
+                }
+            }
+
+            function createExplosion(x, y, c) {
+                for(let i=0; i<15; i++) {
+                    let p = $('<div class="particle"></div>').css({top:y, left:x, background:c});
+                    $("#game-screen").append(p);
+                    p.animate({top: "+="+(Math.random()-0.5)*200, left: "+="+(Math.random()-0.5)*200, opacity: 0}, 600, function(){ $(this).remove(); });
+                }
+            }
+
+            function endGame(win) {
+                gameActive = false; $("body").css("cursor", "default"); $("#final-score").text(score);
+                let title = win ? "MISSION COMPLETE" : "MISSION FAILED";
+                let color = win ? "cyan" : "#ff4444";
+                $("#game-over h1").text(title).css({color: color, textShadow: `0 0 20px ${color}`});
+                $("#game-over").css("display", "flex");
+            }
+        });
+    </script>
+</body>
+</html>

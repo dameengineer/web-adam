@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Validasi - Web Adam</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            min-height: 100vh;
+            padding: 30px 20px;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .sidebar h4 { color: white; font-weight: bold; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 2px solid rgba(255, 255, 255, 0.3); }
+        
+        .nav-pills .nav-link { 
+            color: rgba(255, 255, 255, 0.9); margin-bottom: 10px; 
+            transition: all 0.3s; font-weight: 500; border-radius: 5px; width: 100%; 
+        }
+        a.nav-link { text-decoration: none; display: block; }
+        
+        .nav-pills .nav-link:hover { 
+            background-color: rgba(255, 255, 255, 0.2); color: white; transform: translateX(5px); 
+        }
+        
+        .nav-pills .nav-link.active { 
+            background-color: #fff; color: #4e54c8; font-weight: bold; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
+        }
+
+        .main-content { padding: 30px; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 15px 25px rgba(0,0,0,0.2); }
+        .form-header { background-color: #4e54c8; color: white; padding: 20px; border-radius: 15px 15px 0 0; text-align: center; }
+        .required::after { content: " *"; color: red; }
+        #resultSection { display: none; border-left: 5px solid #28a745; }
+        .other-hobby-wrapper { display: flex; align-items: center; height: 24px; }
+        .ui-datepicker-header { background: #4e54c8; color: white; border: none; }
+        
+        @media (max-width: 768px) {
+            .sidebar { min-height: auto; margin-bottom: 20px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+        
+        <div class="col-md-3 col-lg-2 sidebar">
+            <!-- Bagian yang diganti mulai -->
+            <a href="../landingpage.html" class="btn w-100 mb-4 fw-bold shadow-sm d-flex align-items-center justify-content-center" style="background: white; color: #4e54c8; padding: 10px;">
+                <i class="bi bi-arrow-left-circle-fill me-2 fs-5"></i> Back to Home
+            </a>
+            <!-- Bagian yang diganti selesai -->
+            
+            <div class="nav flex-column nav-pills">
+                <a href="#" class="nav-link active text-start">
+                    <i class="bi bi-house-door me-2"></i> Form
+                </a>
+                
+                <a href="game.html" class="nav-link text-start">
+                    <i class="bi bi-controller me-2"></i> Games Zone
+                </a>
+
+                <a href="../webprofile.html" class="nav-link text-start">
+                    <i class="bi bi-person-circle me-2"></i> About Author
+                </a>
+                
+                <a href="contact.html" class="nav-link text-start">
+                    <i class="bi bi-envelope me-2"></i> Contact
+                </a>
+            </div>
+            
+            <div class="mt-5 text-white-50 small text-center">&copy; 2024 by J0404241048</div>
+        </div>
+
+        <div class="col-md-9 col-lg-10 main-content">
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="card mb-5">
+                        <div class="form-header">
+                            <h3>Form Validasi</h3>
+                            <p class="mb-0">Silakan isi data diri Anda dengan lengkap</p>
+                        </div>
+                        <div class="card-body p-4">
+                            <form id="registrationForm" novalidate>
+                                <div class="mb-3">
+                                    <label for="email" class="form-label required">Username (Email)</label>
+                                    <input type="email" class="form-control" id="email" placeholder="nama@email.com" required>
+                                    <div class="invalid-feedback">Format email salah! Harap gunakan format yang benar (contoh: user@gmail.com).</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="tglLahir" class="form-label required">Tanggal Lahir</label>
+                                    <input type="text" class="form-control" id="tglLahir" placeholder="dd/mm/yyyy" readonly autocomplete="off" style="background-color: white; cursor: pointer;">
+                                    <div class="invalid-feedback">Tanggal lahir wajib diisi!</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label required d-block">Jenis Kelamin</label>
+                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="gender" id="pria" value="Pria"><label class="form-check-label" for="pria">Pria</label></div>
+                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="gender" id="wanita" value="Wanita"><label class="form-check-label" for="wanita">Wanita</label></div>
+                                    <div id="genderError" class="text-danger small d-none" style="font-size: 0.875em;">Harap pilih jenis kelamin!</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label required d-block">Hobi (Pilih minimal 1)</label>
+                                    <div class="row" id="hobiContainer">
+                                        <div class="col-md-6">
+                                            <div class="form-check"><input class="form-check-input hobi-check" type="checkbox" value="Coding" id="h1"><label for="h1">Coding</label></div>
+                                            <div class="form-check"><input class="form-check-input hobi-check" type="checkbox" value="Desain Grafis" id="h2"><label for="h2">Desain Grafis</label></div>
+                                            <div class="form-check"><input class="form-check-input hobi-check" type="checkbox" value="Blogging" id="h3"><label for="h3">Blogging</label></div>
+                                            <div class="form-check"><input class="form-check-input hobi-check" type="checkbox" value="Gaming" id="h4"><label for="h4">Gaming</label></div>
+                                            <div class="form-check"><input class="form-check-input hobi-check" type="checkbox" value="Fotografi" id="h5"><label for="h5">Fotografi</label></div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-check"><input class="form-check-input hobi-check" type="checkbox" value="Membaca" id="h6"><label for="h6">Membaca</label></div>
+                                            <div class="form-check"><input class="form-check-input hobi-check" type="checkbox" value="Traveling" id="h7"><label for="h7">Traveling</label></div>
+                                            <div class="form-check"><input class="form-check-input hobi-check" type="checkbox" value="Olahraga" id="h8"><label for="h8">Olahraga</label></div>
+                                            <div class="form-check"><input class="form-check-input hobi-check" type="checkbox" value="Musik" id="h9"><label for="h9">Musik</label></div>
+                                            <div class="other-hobby-wrapper">
+                                                <div class="form-check mb-0"><input class="form-check-input hobi-check" type="checkbox" id="hOtherCheck"><label class="form-check-label" for="hOtherCheck">Lainnya</label></div>
+                                                <input type="text" class="form-control form-control-sm ms-2 d-none" id="hOtherText" placeholder="Tulis sendiri..." style="max-width: 150px;">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="hobiError" class="text-danger small d-none mt-1">Pilih minimal satu hobi!</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="bio" class="form-label required">Tentang Saya</label>
+                                    <textarea class="form-control" id="bio" rows="3" placeholder="Ceritakan sedikit tentang diri anda..." required></textarea>
+                                    <div class="invalid-feedback">Kolom bio tidak boleh kosong!</div>
+                                </div>
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                    <button type="reset" class="btn btn-outline-secondary me-md-2" id="btnReset"><i class="bi bi-arrow-counterclockwise"></i> Reset Form</button>
+                                    <button type="submit" class="btn btn-primary"><i class="bi bi-send-fill"></i> Kirim Data</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card bg-light mb-5" id="resultSection">
+                        <div class="card-body">
+                            <h4 class="text-success mb-3">Data Berhasil Terkirim✅</h4>
+                            <table class="table table-bordered table-hover bg-white">
+                                <thead class="table-dark"><tr><th colspan="2" class="text-center">Rincian Data</th></tr></thead>
+                                <tbody>
+                                    <tr><td width="35%"><strong>Username / Email</strong></td><td id="resEmail" class="text-primary"></td></tr>
+                                    <tr><td><strong>Tanggal Lahir</strong></td><td id="resTgl"></td></tr>
+                                    <tr><td><strong>Jenis Kelamin</strong></td><td id="resGender"></td></tr>
+                                    <tr><td><strong>Hobi</strong></td><td id="resHobi"></td></tr>
+                                    <tr><td><strong>Tentang Saya</strong></td><td id="resBio"></td></tr>
+                                </tbody>
+                            </table>
+                            <div class="text-end"><button class="btn btn-sm btn-success" onclick="$('#resultSection').slideUp();">Tutup Laporan</button></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    $(document).ready(function(){
+        $("#tglLahir").datepicker({ dateFormat: "dd/mm/yy", changeMonth: true, changeYear: true, yearRange: "1950:2024", showAnim: "slideDown" });
+
+        $('#hOtherCheck').change(function(){
+            if(this.checked) { $('#hOtherText').removeClass('d-none').focus(); } 
+            else { $('#hOtherText').addClass('d-none').val('').removeClass('is-invalid'); }
+        });
+
+        $('#registrationForm').on('submit', function(e){
+            e.preventDefault();
+            $('.form-control').removeClass('is-invalid'); $('#genderError, #hobiError').addClass('d-none');
+            
+            var isValid = true;
+
+            // VALIDASI EMAIL DENGAN REGEX
+            var emailVal = $('#email').val().trim();
+            var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; 
+
+            if(emailVal === "" || !emailPattern.test(emailVal)) { 
+                $('#email').addClass('is-invalid'); 
+                isValid = false; 
+            }
+
+            if($('#tglLahir').val() === "") { $('#tglLahir').addClass('is-invalid'); isValid = false; }
+            if(!$('input[name="gender"]:checked').val()) { $('#genderError').removeClass('d-none'); isValid = false; }
+            
+            var hobi = [];
+            var isOtherChecked = $('#hOtherCheck').is(':checked');
+            var otherText = $('#hOtherText').val().trim();
+            $('.hobi-check:checked').each(function(){
+                if($(this).attr('id') === 'hOtherCheck') {
+                    if(otherText !== "") hobi.push(otherText);
+                } else { hobi.push($(this).val()); }
+            });
+
+            if(hobi.length === 0) {
+                $('#hobiError').removeClass('d-none');
+                if(isOtherChecked && otherText === "") $('#hOtherText').addClass('is-invalid');
+                isValid = false;
+            }
+
+            if($('#bio').val() === "") { $('#bio').addClass('is-invalid'); isValid = false; }
+
+            if(isValid) {
+                $('#resEmail').text($('#email').val());
+                $('#resTgl').text($('#tglLahir').val());
+                $('#resGender').text($('input[name="gender"]:checked').val());
+                $('#resHobi').text(hobi.join(", "));
+                $('#resBio').text($('#bio').val());
+                alert("Data Valid! Form berhasil dikirim.");
+                $('#resultSection').slideDown();
+            } else {
+                alert("Mohon periksa kembali data Anda!\n\nPastikan:\n1. Format Email benar (mengandung @ dan domain)\n2. Semua kolom wajib telah diisi.");
+                $('html, body').animate({ scrollTop: $("#registrationForm").offset().top - 100 }, 500);
+            }
+        });
+
+        $('#btnReset').click(function(){
+            $('#resultSection').slideUp();
+            $('.form-control').removeClass('is-invalid'); $('.text-danger').addClass('d-none');
+            $('#hOtherText').addClass('d-none').val(''); $('#tglLahir').val('');
+        });
+    });
+</script>
+
+</body>
+</html>

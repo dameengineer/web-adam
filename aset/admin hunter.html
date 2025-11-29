@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+    <title>Admin Hunter: Legendary Edition</title>
+    <style>
+        body {
+            background-color: #050505;
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden;
+            text-align: center;
+            user-select: none;
+            margin: 0;
+        }
+
+        .hud {
+            display: flex; justify-content: center; gap: 30px;
+            padding: 15px; background: #111; border-bottom: 3px solid #333;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.8); position: relative; z-index: 10;
+        }
+        .stat-item { font-size: 18px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; }
+        .stat-label { color: #888; font-size: 11px; display: block; margin-bottom: 2px; }
+        .stat-val { font-size: 24px; text-shadow: 0 0 10px currentColor; }
+        
+        #score-val { color: #00ffea; }
+        #high-score-val { color: gold; }
+        #lives-val { color: #ff4444; font-size: 20px; }
+        #level-val { color: #ffff00; }
+        #combo-val { color: #ff00ff; }
+
+        #game-area {
+            width: 90vw; height: 75vh;
+            margin: 20px auto;
+            position: relative;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+            border: 3px solid #444;
+            border-radius: 20px;
+            cursor: crosshair;
+            overflow: hidden;
+            box-shadow: inset 0 0 80px black;
+            transition: border-color 0.5s;
+        }
+
+        .target {
+            width: 80px; height: 80px;
+            position: absolute;
+            border-radius: 50%;
+            border: 4px solid white; 
+            object-fit: cover;
+            cursor: pointer;
+            z-index: 10;
+            transition: transform 0.1s;
+        }
+        .target:active { transform: scale(0.9); }
+
+        .type-normal { 
+            border-color: #00ffea; 
+            box-shadow: 0 0 20px #00ffea, inset 0 0 10px #00ffea; 
+        }
+
+        .type-gold { 
+            border-color: #ffd700; 
+            box-shadow: 0 0 30px #ffd700, inset 0 0 15px #ffd700; 
+            filter: brightness(1.2) sepia(0.5); 
+        }
+
+        .type-trap { 
+            border-color: #ff0000; 
+            box-shadow: 0 0 30px #ff0000, inset 0 0 15px #ff0000; 
+            filter: hue-rotate(-50deg) grayscale(100%) brightness(0.6) sepia(1) saturate(5); 
+        }
+
+        .type-boss {
+            width: 110px; height: 110px;
+            border-color: #ff00ff;
+            box-shadow: 0 0 60px #ff00ff, inset 0 0 30px #ff00ff;
+            filter: hue-rotate(220deg) contrast(1.2);
+            animation: bossPulse 0.8s infinite alternate;
+        }
+        @keyframes bossPulse { 
+            from { transform: scale(1); border-color: magenta; } 
+            to { transform: scale(1.05); border-color: white; } 
+        }
+
+        .float-text {
+            position: absolute; font-weight: 900; font-size: 28px;
+            pointer-events: none; z-index: 20; 
+            text-shadow: 2px 2px 0px black;
+            animation: floatUp 0.8s forwards ease-out;
+        }
+        
+        .combo-text {
+            position: absolute; font-weight: 900; font-size: 50px;
+            pointer-events: none; z-index: 25; text-transform: uppercase;
+            animation: zoomFade 1s forwards;
+            -webkit-text-stroke: 2px black;
+            text-shadow: 0 0 20px rgba(255,255,255,0.5);
+        }
+        .combo-legendary {
+            font-size: 70px;
+            background: linear-gradient(to right, red, orange, yellow, lime, blue, violet);
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        @keyframes floatUp { 0% {opacity:1; transform:translateY(0) scale(1);} 100% {opacity:0; transform:translateY(-80px) scale(1.2);} }
+        @keyframes zoomFade { 0% {transform: scale(0.5); opacity: 0;} 50% {transform: scale(1.2); opacity: 1;} 100% {transform: scale(1); opacity: 0;} }
+        .shake { animation: shake 0.5s; }
+        @keyframes shake { 0%, 100% {transform:translate(0,0);} 25%{transform:translate(8px,8px);} 75%{transform:translate(-8px,-8px);} }
+
+        #start-screen, #game-over {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); z-index: 100;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        .rules-box {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #00ffea;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: left;
+            margin-bottom: 30px;
+            max-width: 500px;
+        }
+        .rule-row { display: flex; align-items: center; margin-bottom: 15px; font-size: 18px; }
+        .color-dot { width: 25px; height: 25px; border-radius: 50%; margin-right: 15px; border: 2px solid white; }
+   
+        #celebration-layer {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: black; z-index: 200; cursor: pointer;
+        }
+        #celebration-layer img { width: 100%; height: 100%; object-fit: contain; }
+        #celebration-text {
+            position: absolute; bottom: 50px; width: 100%; text-align: center;
+            font-size: 50px; color: gold; text-shadow: 0 0 30px gold; font-weight: 900;
+            animation: blink 0.5s infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        button {
+            padding: 12px 40px; font-size: 20px; font-weight: bold; 
+            border-radius: 50px; border: none; cursor: pointer; 
+            margin: 10px; transition: 0.3s; text-transform: uppercase;
+        }
+        .btn-play { background: #00ffea; color: black; box-shadow: 0 0 20px #00ffea; }
+        .btn-play:hover { background: white; transform: scale(1.1); }
+        
+        .btn-menu { background: transparent; border: 2px solid #ff4444; color: #ff4444; }
+        .btn-menu:hover { background: #ff4444; color: white; box-shadow: 0 0 20px #ff4444; }
+    </style>
+</head>
+<body>
+
+    <div class="hud">
+        <div class="stat-item"><span class="stat-label">SCORE</span><span id="score-val" class="stat-val">0</span></div>
+        <div class="stat-item"><span class="stat-label">HIGH SCORE</span><span id="high-score-val" class="stat-val">0</span></div>
+        <div class="stat-item"><span class="stat-label">COMBO</span><span id="combo-val" class="stat-val">x0</span></div>
+        <div class="stat-item"><span class="stat-label">LEVEL</span><span id="level-val" class="stat-val">1</span></div>
+        <div class="stat-item"><span class="stat-label">LIVES</span><span id="lives-val" class="stat-val">❤❤❤❤❤</span></div>
+    </div>
+
+    <div id="game-area"></div>
+
+    <div id="start-screen">
+        <h1 style="font-size: 60px; color: cyan; text-shadow: 0 0 30px cyan; margin-bottom: 10px;">ADMIN HUNTER</h1>
+        <h3 style="color: gold; margin-top:0; margin-bottom: 30px; letter-spacing: 5px;">LEGENDARY EDITION</h3>
+        
+        <div class="rules-box">
+            <div class="rule-row">
+                <div class="color-dot" style="background: transparent; border-color: #00ffea; box-shadow: 0 0 10px #00ffea;"></div>
+                <span><b>NORMAL:</b> +1 Poin</span>
+            </div>
+            <div class="rule-row">
+                <div class="color-dot" style="background: gold; border-color: #ffd700; box-shadow: 0 0 15px #ffd700;"></div>
+                <span><b>GOLD:</b> +5 Poin (Gerak Cepat!)</span>
+            </div>
+            <div class="rule-row">
+                <div class="color-dot" style="background: red; border-color: #ff0000; box-shadow: 0 0 15px #ff0000;"></div>
+                <span><b>JEBAKAN:</b> <span style="color:red">JANGAN KLIK!</span> (-1 Nyawa)</span>
+            </div>
+            <div class="rule-row" style="border-top: 1px solid #555; padding-top: 10px; margin-top: 10px;">
+                <div class="color-dot" style="background: magenta; border-color: #ff00ff; box-shadow: 0 0 20px #ff00ff; animation: bossPulse 0.5s infinite;"></div>
+                <span><b>BOSS:</b> Muncul Level 5, 10, 15...<br><small style="color:#ccc">Menghindar saat didekati!</small></span>
+            </div>
+        </div>
+
+        <button class="btn-play" onclick="startGame()">MULAI MISI</button>
+    </div>
+
+    <div id="game-over" style="display: none;">
+        <h1 style="color: red; font-size: 70px; text-shadow: 0 0 30px red;">MISSION FAILED</h1>
+        <p style="font-size: 30px;">SKOR AKHIR: <span id="final-score" style="color:cyan; font-weight:bold;">0</span></p>
+        
+        <div>
+            <button class="btn-play" onclick="location.reload()">COBA LAGI</button>
+            <button class="btn-menu" onclick="window.location.href='game.html'">KEMBALI KE MENU</button>
+        </div>
+    </div>
+
+    <div id="celebration-layer">
+        <img src="gambar/reaksi.jpg" alt="NEW RECORD!">
+        <div id="celebration-text">NEW HIGH SCORE!</div>
+    </div>
+
+    <script>
+
+        const IMG_SRC = "gambar/admin.jpg"; 
+        const MAX_LIVES = 5;
+
+        let highScore = localStorage.getItem('adminHunterHighScore') || 0;
+        $("#high-score-val").text(highScore);
+
+        let score = 0;
+        let lives = MAX_LIVES;
+        let level = 1;
+        let combo = 0;
+        let gameActive = false;
+        let moveTimer; 
+        let moveSpeed = 2000; 
+        let isBossLevel = false; 
+
+        function startGame() {
+            $("#start-screen").fadeOut(500);
+            gameActive = true;
+            updateUI();
+            spawnTarget();
+        }
+
+        function spawnTarget() {
+            if(!gameActive) return;
+
+            $(".target").remove();
+            clearTimeout(moveTimer);
+
+            let type = "normal";
+
+            if (level % 5 === 0) {
+                isBossLevel = true;
+                type = "boss";
+                $("#game-area").css("border-color", "#ff00ff"); 
+            } else {
+                isBossLevel = false;
+                $("#game-area").css("border-color", "#444"); 
+
+                let rand = Math.random();
+                if (rand < 0.25) type = "gold";
+                else if (rand > 0.75 && score > 10) type = "trap";
+            }
+
+            let target = $(`<img src="${IMG_SRC}" class="target type-${type}" data-type="${type}">`);
+            
+            setRandomPosition(target);
+
+            if (type === "boss" || (type === "gold" && level > 8)) {
+                target.on("mouseenter", function() {
+                    if(!gameActive) return;
+
+                    if(Math.random() < 0.6) {
+                        setRandomPosition($(this));
+                        createFloatText("WOOSH!", $(this).offset().left, $(this).offset().top, "white");
+                    }
+                });
+            }
+
+            target.on("mousedown", function(e) {
+                e.stopPropagation(); 
+                handleHit($(this), e.pageX, e.pageY);
+            });
+
+            $("#game-area").append(target);
+
+            let currentTime = (type === "trap" || type === "boss") ? 800 : moveSpeed;
+            
+            moveTimer = setTimeout(() => {
+                if(type !== "trap") combo = 0;
+                updateUI();
+                spawnTarget(); 
+            }, currentTime);
+        }
+
+        function setRandomPosition(element) {
+             let maxX = $("#game-area").width() - 80;
+             let maxY = $("#game-area").height() - 80;
+             element.css({ left: Math.random() * maxX, top: Math.random() * maxY });
+        }
+
+        function handleHit(target, x, y) {
+            let type = target.data("type");
+            let points = 0;
+
+            if (type === "trap") {
+                takeDamage();
+                createFloatText("TRAP! -1❤", x, y, "red");
+                combo = 0;
+            } else {
+
+                combo++;
+
+                if(combo === 5) showComboText("GREAT!", x, y, "orange");
+                if(combo === 10) showComboText("BRILLIANT!", x, y, "cyan");
+                if(combo >= 20 && combo % 5 === 0) showComboText("LEGENDARY!", x, y, "rainbow");
+
+                if (type === "boss") {
+                    points = 50;
+                    lives = Math.min(MAX_LIVES, lives + 1); 
+                    createFloatText("BOSS DOWN! +50", x, y, "magenta");
+                    levelUp(); 
+                } else if (type === "gold") {
+                    points = 5 + Math.floor(combo/2);
+                    createFloatText("+" + points, x, y, "gold");
+                } else {
+                    points = 1 + Math.floor(combo/5);
+                    createFloatText("+" + points, x, y, "cyan");
+                }
+                
+                score += points;
+
+                if (!isBossLevel && score >= level * 20) {
+                    levelUp();
+                }
+
+                target.stop();
+                spawnTarget();
+            }
+            updateUI();
+        }
+
+        $("#game-area").on("mousedown", function(e) {
+            if(!gameActive) return;
+            if(e.target.id === "game-area") {
+                combo = 0;
+                takeDamage();
+                createFloatText("MISS!", e.pageX, e.pageY, "#ff4444");
+                updateUI();
+            }
+        });
+
+        function takeDamage() {
+            lives--;
+            $("#game-area").addClass("shake");
+            setTimeout(() => $("#game-area").removeClass("shake"), 500);
+            if(lives <= 0) endGame();
+            updateUI();
+        }
+
+        function levelUp() {
+            level++;
+            if(moveSpeed > 500) moveSpeed -= 100; 
+
+            let msg = "LEVEL UP!";
+            let color = "yellow";
+
+            if (level % 5 === 0) {
+                msg = "⚠️ BOSS FIGHT ⚠️";
+                color = "magenta";
+            }
+
+            let notif = $(`<div style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:80px; color:${color}; font-weight:bold; pointer-events:none; text-shadow: 0 0 20px ${color}; z-index:50; width:100%;">${msg}</div>`);
+            $("body").append(notif);
+            notif.animate({opacity: 0, fontSize: '120px'}, 1500, function(){ $(this).remove(); });
+        }
+
+        function updateUI() {
+            $("#score-val").text(score);
+            $("#level-val").text(level);
+            $("#combo-val").text("x" + combo);
+            let hearts = "";
+            for(let i=0; i<lives; i++) hearts += "❤";
+            $("#lives-val").html(hearts);
+        }
+
+        function createFloatText(text, x, y, color) {
+            let el = $(`<div class="float-text" style="color:${color};">${text}</div>`);
+            el.css({ top: y - 30, left: x - 20 });
+            $("body").append(el);
+            setTimeout(() => el.remove(), 800);
+        }
+
+        function showComboText(text, x, y, type) {
+            let color = type;
+            let extraClass = "";
+            
+            if(type === "rainbow") extraClass = "combo-legendary";
+
+            let el = $(`<div class="combo-text ${extraClass}" style="color:${color};">${text}</div>`);
+            el.css({ top: y - 50, left: x - 50 });
+            $("body").append(el);
+            setTimeout(() => el.remove(), 1200);
+        }
+
+        function endGame() {
+            gameActive = false;
+            clearTimeout(moveTimer);
+            $(".target").remove();
+            $("#final-score").text(score);
+
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('adminHunterHighScore', highScore);
+                $("#high-score-val").text(highScore);
+
+                $("#celebration-layer").fadeIn();
+                
+                $("#celebration-layer").click(function() {
+                    $(this).fadeOut();
+                    $("#game-over").fadeIn();
+                });
+            } else {
+                $("#game-over").fadeIn();
+            }
+        }
+    </script>
+</body>
+</html>

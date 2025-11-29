@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Author - Web Adam</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <style>
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            min-height: 100vh;
+            padding: 30px 20px;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .sidebar h4 { 
+            color: white; font-weight: bold; margin-bottom: 30px; 
+            padding-bottom: 15px; border-bottom: 2px solid rgba(255, 255, 255, 0.3); 
+        }
+
+        .nav-pills .nav-link { 
+            color: rgba(255, 255, 255, 0.9); margin-bottom: 10px; 
+            transition: all 0.3s; font-weight: 500; border-radius: 5px; width: 100%; 
+        }
+        a.nav-link { text-decoration: none; display: block; }
+        
+        .nav-pills .nav-link:hover { 
+            background-color: rgba(255, 255, 255, 0.2); color: white; transform: translateX(5px); 
+        }
+
+        .nav-pills .nav-link.active { 
+            background-color: #fff; color: #4e54c8; font-weight: bold; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
+        }
+
+        .main-content { padding: 30px; }
+
+        .biodata-wrapper { width: 100%; max-width: 850px; margin: 0 auto; }
+
+        .card {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px; border: none; margin-bottom: 20px; 
+            overflow: hidden; position: relative;
+            backdrop-filter: blur(10px); box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .header-card .banner {
+            height: 192px; background-color: #a0d2eb;
+            background-image: url("aset/gambar/bgi.jpg"); background-size: cover; background-position: center;
+        }
+
+        .profile-pic {
+            width: 156px; height: 156px; border-radius: 50%;
+            border: 4px solid rgba(255, 255, 255, 0.85);
+            position: absolute; top: 110px; left: 24px; z-index: 2; object-fit: cover;
+        }
+        
+        .university-info {
+            position: absolute; top: 210px; right: 24px; display: flex; align-items: center; 
+            font-size: 0.9em; font-weight: 600; color: #495057; 
+        }
+        .university-logo { width: 32px; height: 32px; margin-right: 8px; }
+
+        .profile-info { padding: 24px; padding-top: 90px; }
+        .profile-name { display: flex; align-items: baseline; margin: 0; }
+        .profile-name h1 { margin: 0; font-size: 1.8em; color: #212529; }
+        .profile-name span { font-size: 0.9em; color: #5e5e5e; margin-left: 8px; }
+        .profile-headline { font-size: 1em; color: #212529; margin: 8px 0; }
+        .profile-location { font-size: 0.9em; color: #5e5e5e; margin: 4px 0; }
+        .profile-social { font-size: 0.9em; margin: 8px 0; }
+        .profile-social a { color: #0077b6; text-decoration: none; font-weight: 600; }
+
+        .card-padding { padding: 24px; }
+        .card h2 { margin: 0 0 16px 0; font-size: 1.4em; color: #4e54c8; font-weight: bold; }
+
+        .highlight-item { display: flex; align-items: center; }
+        .highlight-logo { width: 48px; height: 48px; border-radius: 50%; margin-right: 12px; flex-shrink: 0; }
+        .highlight-text p { margin: 0; font-size: 0.9em; color: #343a40; }
+        .highlight-text .highlight-title { font-weight: 600; }
+        .highlight-text .highlight-subtitle { font-size: 0.8em; color: #5e5e5e; }
+
+        .achievement-list { list-style-type: none; padding-left: 0; margin: 0; }
+        .achievement-item { margin-bottom: 24px; }
+        .achievement-item:last-child { margin-bottom: 0; }
+        .achievement-text { margin-bottom: 12px; }
+        .achievement-text .achievement-title { font-weight: 600; color: #212529; font-size: 1em; margin-bottom: 2px; }
+        .achievement-text .achievement-subtitle { font-size: 0.9em; color: #5e5e5e; }
+        .achievement-cert { width: 100%; max-width: 250px; height: auto; display: block; object-fit: cover; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.1); }
+
+        .about-text { font-size: 0.95em; line-height: 1.5; color: #343a40; }
+        .cv-button-container { margin: 20px 0 0 0; padding-bottom: 20px; }
+        
+        .btn-custom { display: inline-block; padding: 10px 20px; border-radius: 20px; font-weight: 600; text-decoration: none; text-align: center; border: 1px solid transparent; font-size: 0.95em; background-color: #0077b6; color: white; }
+        .btn-custom:hover { background-color: #005f94; color: white; }
+
+        .skills-populer { margin-top: 20px; border-top: 1px solid rgba(0, 0, 0, 0.1); padding-top: 16px; display: flex; justify-content: space-between; align-items: center; }
+        .skills-populer .skills-icon { font-size: 1.5em; margin-right: 12px; color: #0077b6; }
+        .skills-populer .skills-text { flex-grow: 1; }
+        .skills-populer strong { display: block; font-size: 1em; color: #212529; }
+        .skills-populer span { font-size: 0.9em; color: #5e5e5e; }
+
+        @media (max-width: 768px) {
+            .sidebar { min-height: auto; margin-bottom: 20px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+        
+        <div class="col-md-3 col-lg-2 sidebar">
+            <a href="landingpage.html" class="btn w-100 mb-4 fw-bold shadow-sm d-flex align-items-center justify-content-center" style="background: white; color: #4e54c8; padding: 10px;">
+                <i class="bi bi-arrow-left-circle-fill me-2 fs-5"></i> Back to Home
+            </a>
+            <div class="nav flex-column nav-pills">
+                <a href="aset/form validasi.html" class="nav-link text-start">
+                    <i class="bi bi-house-door me-2"></i> Form
+                </a>
+                
+                <a href="aset/game.html" class="nav-link text-start">
+                    <i class="bi bi-controller me-2"></i> Games Zone
+                </a>
+
+                <a href="#" class="nav-link active text-start">
+                    <i class="bi bi-person-circle me-2"></i> About Author
+                </a>
+                
+                <a href="aset/contact.html" class="nav-link text-start">
+                    <i class="bi bi-envelope me-2"></i> Contact
+                </a>
+            </div>
+            
+            <div class="mt-5 text-white-50 small text-center">
+                &copy; 2024 by J0404241048
+            </div>
+        </div>
+
+        <div class="col-md-9 col-lg-10 main-content">
+            <div class="biodata-wrapper">
+
+                <section class="card header-card">
+                    <header class="banner"></header>
+                    <img src="aset/gambar/MUHAMMAD ADAM ILYASA.jpeg" alt="Foto Profil Muhammad Adam Ilyasa" class="profile-pic">
+                    <span class="university-info">
+                        <img src="aset/gambar/Logo-IPB.png" alt="Logo IPB" class="university-logo">
+                        <span>IPB University</span>
+                    </span>
+                    <section class="profile-info">
+                        <div class="profile-name">
+                            <h1>Muhammad Adam Ilyasa</h1>
+                            <span>He/Him</span>
+                        </div>
+                        <p class="profile-headline">Computer Engineering Student | Skilled in Programming, Project Management, and Leadership | Driving Academic and Social Impact Initiatives</p>
+                        <p class="profile-location">Kab. Bogor, Jawa Barat, Indonesia</p>
+                        <p class="profile-social"><a href="https://www.instagram.com/adamm.nsv/" target="_blank" rel="noopener noreferrer">Instagram: @adamm.nsv</a></p>
+                    </section>
+                </section>
+
+                <section class="card card-padding">
+                    <h2>Sorotan</h2>
+                    <article class="highlight-item">
+                        <img src="aset/gambar/Logo-IPB.png" alt="Logo IPB" class="highlight-logo">
+                        <section class="highlight-text">
+                            <p class="highlight-title">Saya berkuliah di IPB University</p>
+                            <p class="highlight-subtitle">Saya berkuliah di IPB University dari 2024 sampai 2028</p>
+                        </section>
+                    </article>
+                </section>
+
+                <section class="card card-padding">
+                    <h2>Tentang</h2>
+                    <p class="about-text" style="text-align:justify;">I am a Computer Engineering student from IPB University with strong interests in leadership, project management, and career development. My academic and organizational experiences, including serving as a Teaching Assistant and Project Lead for multiple technical courses (Technopreneurship, Digital Engineering), have equipped me with practical skills in academic guidance, team leadership, and project execution.
+                    I am proficient in foundational Networking and Programming, Project Management methodologies, and digital content strategy. Beyond technical work, I have developed a deep understanding of organizational management and team building, demonstrated through active involvement in the BEM Vocation School and most recently in my role as Head of the Journalism Division at HIMAVO Micro IT.
+                    Driven by a passion for connecting technical precision with strategic communication, my focus is on developing efficient, competent teams and driving initiatives that deliver tangible academic and social impact. My experience has strengthened skills in collaboration, public speaking, and critical thinking, helping me thrive in dynamic and multidisdiciplinary environments.</p>
+                    
+                    <p class="cv-button-container">
+                        <a href="https://drive.google.com/file/d/1Pmdrw4KelcDAlaPPcuKzoypeRDtrsFxX/view?usp=drive_link" target="_blank" class="btn-custom">Know more about me!</a>
+                    </p>
+                    
+                    <footer class="skills-populer">
+                        <span class="skills-icon">💎</span>
+                        <span class="skills-text">
+                            <strong>Keahlian terpopuler</strong>
+                            <span>Leadership • Easily Adaptable • Communication</span>
+                        </span>
+                    </footer>
+                </section>
+
+                <section class="card card-padding">
+                    <h2>Prestasi & Pencapaian</h2>
+                    <ul class="achievement-list">
+                        <li class="achievement-item">
+                            <section class="achievement-text">
+                                <p class="achievement-title">Juara 3 Nasional Lomba Cepat Tepat Biologi</p>
+                                <p class="achievement-subtitle">Pesta Sains Nasional (PSN) IPB (2022)</p>
+                            </section>
+                            <img src="aset/gambar/Juara 3 Lomba Cepat Tepat Biologi PSN IPB 2022_page-0001.jpg" alt="Sertifikat" class="achievement-cert">
+                        </li>
+                        <li class="achievement-item">
+                            <section class="achievement-text">
+                                <p class="achievement-title">Sertifikat Tahfidz Al-Qur'an (15 Juz)</p>
+                                <p class="achievement-subtitle">Al Minhaj Boarding School (2024)</p>
+                            </section>
+                            <img src="aset/gambar/Sertifikat Tahfidz Al-Qur'an _page-0001.jpg" alt="Sertifikat" class="achievement-cert">
+                        </li>
+                        <li class="achievement-item">
+                            <section class="achievement-text">
+                                <p class="achievement-title">Asisten Dosen</p>
+                                <p class="achievement-subtitle">Mata Kuliah Pendidikan Agama Islam, IPB University (2025)</p>
+                            </section>
+                            <img src="aset/gambar/Sertifikat Asistensi PAI SV IPB.png" alt="Sertifikat" class="achievement-cert">
+                        </li>
+                        <li class="achievement-item">
+                            <section class="achievement-text">
+                                <p class="achievement-title">Pembicara Kuliah Tujuh Menit</p>
+                                <p class="achievement-subtitle">Ramadhan Connect (2025)</p>
+                            </section>
+                            <img src="aset/gambar/Sertifikat Pembicara dalam Kuliah Tujuh Menit _page-0001.jpg" alt="Sertifikat" class="achievement-cert">
+                        </li>
+                    </ul>
+                </section>
+
+            </div> 
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
